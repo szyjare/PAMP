@@ -24,9 +24,10 @@ public partial class UpdateDialog : Window
 
         TxtCurrentVersion.Text = $"v{ManifestLoader.GetAppVersion()}";
         TxtNewVersion.Text = $"v{update.Version}";
-        TxtChangelog.Text = !string.IsNullOrWhiteSpace(update.Changelog)
+        string changelogText = !string.IsNullOrWhiteSpace(update.Changelog)
             ? update.Changelog
             : (TranslationSource.Instance["updateChangelog"] ?? "Dziennik zmian dla tej wersji nie został podany.");
+        ViewerChangelog.Document = MarkdownRenderer.Render(changelogText);
 
         try
         {

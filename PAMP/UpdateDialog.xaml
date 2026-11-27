@@ -57,17 +57,15 @@
 
                 <TextBlock Grid.Row="0" Text="{local:Loc updateChangelog}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
 
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <TextBox x:Name="TxtChangelog" 
-                             IsReadOnly="True" 
-                             BorderThickness="0" 
-                             Background="Transparent" 
-                             Foreground="{DynamicResource TextPrimaryBrush}" 
-                             TextWrapping="Wrap" 
-                             FontFamily="Segoe UI" 
-                             FontSize="12" 
-                             Cursor="Arrow"/>
-                </ScrollViewer>
+                <FlowDocumentScrollViewer x:Name="ViewerChangelog"
+                                          Grid.Row="1"
+                                          IsToolBarVisible="False"
+                                          IsSelectionEnabled="True"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          Background="Transparent"
+                                          BorderThickness="0"
+                                          Padding="0"/>
             </Grid>
         </Border>
 
