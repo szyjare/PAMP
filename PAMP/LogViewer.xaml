@@ -3,7 +3,7 @@
         xmlns:local="clr-namespace:PAMP"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{local:Loc logsTitle}" Height="680" Width="880"
-        MinHeight="460" MinWidth="680"
+        MinHeight="460" MinWidth="740"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource WindowBackgroundBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}">
@@ -54,6 +54,39 @@
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button x:Name="BtnClearView" Content="{local:Loc logsClearView}" Height="32" Click="BtnClearView_Click" Margin="0,0,6,0" Padding="12,0"/>
+                    <Button x:Name="BtnClearLogFiles"
+                            Height="32"
+                            Margin="0,0,6,0"
+                            Padding="12,0"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource DangerAccentForegroundBrush}"
+                            Background="{DynamicResource DangerAccentBrush}"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="BtnClearLogFiles_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bd"
+                                        Background="{TemplateBinding Background}"
+                                        CornerRadius="4"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="bd" Property="Background" Value="{DynamicResource DangerAccentHoverBrush}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="bd" Property="Background" Value="{DynamicResource DangerAccentPressedBrush}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{local:Loc logsClearFiles}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="BtnOpenInEditor" Content="{local:Loc logsOpenInEditor}" Height="32" Click="BtnOpenInEditor_Click" Margin="0,0,6,0" Padding="12,0"/>
                     <Button Content="{local:Loc logsRefreshNow}" Height="32" Click="BtnRefresh_Click" Padding="14,0"/>
                 </StackPanel>

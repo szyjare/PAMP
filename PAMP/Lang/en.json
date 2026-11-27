@@ -164,5 +164,10 @@
 	"settingsTabTray": "System Tray",
 	"settingsTabUpdates": "Updates",
 	"compCopySha256Tooltip": "Copy full SHA-256 checksum",
-	"compSha256Copied": "SHA-256 checksum copied!"
+	"compSha256Copied": "SHA-256 checksum copied!",
+	"logsClearFiles": "Clear log files",
+	"logsClearFilesConfirmTitle": "Clear Log Files",
+	"logsClearFilesConfirmMessage": "Are you sure you want to permanently erase the contents of all log files (Apache and MariaDB) from disk?\n\nThis action cannot be undone.",
+	"logsClearFilesSuccess": "Log file contents have been successfully cleared.",
+	"logsClearFilesPartialLock": "Some log files could not be cleared because they are currently locked by running servers:\n{0}\n\nStop Apache/MariaDB and try again."
 }

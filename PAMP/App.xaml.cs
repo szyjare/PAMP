@@ -99,6 +99,19 @@ public partial class App : Application
         Current.Resources["AccentBorderBrush"] = accentBorderBrush;
         Current.Resources["AccentForegroundBrush"] = accentForegroundBrush;
 
+        // Dynamiczny kolor czerwony zmieszany z systemowym kolorem akcentu Windows
+        Color baseDanger = Color.FromRgb(220, 38, 54);
+        Color dangerBlended = BlendColors(baseDanger, accent, 0.78);
+        Color dangerHover = BlendColors(dangerBlended, isDark ? Colors.White : Colors.Black, 0.88);
+        Color dangerPressed = BlendColors(dangerBlended, Colors.Black, 0.82);
+        double dangerLum = 0.299 * dangerBlended.R + 0.587 * dangerBlended.G + 0.114 * dangerBlended.B;
+        var dangerFg = dangerLum > 165 ? CreateFrozenBrush(Color.FromRgb(20, 20, 20)) : CreateFrozenBrush(Colors.White);
+
+        Current.Resources["DangerAccentBrush"] = CreateFrozenBrush(dangerBlended);
+        Current.Resources["DangerAccentHoverBrush"] = CreateFrozenBrush(dangerHover);
+        Current.Resources["DangerAccentPressedBrush"] = CreateFrozenBrush(dangerPressed);
+        Current.Resources["DangerAccentForegroundBrush"] = dangerFg;
+
         // Dynamiczne pędzle natywnego menu kontekstowego Windows 11
         var menuBg = CreateFrozenBrush(isDark ? Color.FromRgb(44, 44, 44) : Color.FromRgb(251, 251, 251));
         var menuBorder = CreateFrozenBrush(isDark ? Color.FromRgb(61, 61, 61) : Color.FromRgb(225, 225, 225));
@@ -116,6 +129,15 @@ public partial class App : Application
         Current.Resources[SystemColors.WindowTextBrushKey] = textPrimary;
         Current.Resources[SystemColors.GrayTextBrushKey] = textSecondary;
         Current.Resources[SystemColors.MenuTextBrushKey] = textPrimary;
+    }
+
+    private static Color BlendColors(Color a, Color b, double weightA)
+    {
+        double weightB = 1.0 - weightA;
+        return Color.FromRgb(
+            (byte)Math.Clamp(Math.Round(a.R * weightA + b.R * weightB), 0, 255),
+            (byte)Math.Clamp(Math.Round(a.G * weightA + b.G * weightB), 0, 255),
+            (byte)Math.Clamp(Math.Round(a.B * weightA + b.B * weightB), 0, 255));
     }
 
     public static Color GetWindowsAccentColor()

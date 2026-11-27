@@ -14,6 +14,10 @@
         <SolidColorBrush x:Key="AccentBackgroundBrush" Color="#180078D4"/>
         <SolidColorBrush x:Key="AccentBorderBrush" Color="#550078D4"/>
         <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="DangerAccentBrush" Color="#B82D42"/>
+        <SolidColorBrush x:Key="DangerAccentHoverBrush" Color="#C93A4F"/>
+        <SolidColorBrush x:Key="DangerAccentPressedBrush" Color="#9E2437"/>
+        <SolidColorBrush x:Key="DangerAccentForegroundBrush" Color="#FFFFFF"/>
 
         <!-- Pędzle menu kontekstowego -->
         <SolidColorBrush x:Key="MenuBackgroundBrush" Color="#2C2C2C"/>

@@ -164,5 +164,10 @@
 	"settingsTabTray": "Трей",
 	"settingsTabUpdates": "Оновлення",
 	"compCopySha256Tooltip": "Копіювати повну контрольну суму SHA-256",
-	"compSha256Copied": "Контрольну суму SHA-256 скопійовано!"
+	"compSha256Copied": "Контрольну суму SHA-256 скопійовано!",
+	"logsClearFiles": "Очистити файли логів",
+	"logsClearFilesConfirmTitle": "Очищення файлів логів",
+	"logsClearFilesConfirmMessage": "Ви впевнені, що хочете остаточно видалити вміст усіх файлів логів (Apache та MariaDB) з диска?\n\nЦю дію неможливо скасувати.",
+	"logsClearFilesSuccess": "Вміст файлів логів успішно очищено.",
+	"logsClearFilesPartialLock": "Не вдалося очистити деякі файли логів, оскільки вони заблоковані запущеними серверами:\n{0}\n\nЗупиніть Apache/MariaDB і спробуйте ще раз."
 }

@@ -289,6 +289,56 @@ public partial class LogViewer : Window
             TxtLineCount.Text = "0 wpisów";
     }
 
+    private void BtnClearLogFiles_Click(object sender, RoutedEventArgs e)
+    {
+        string confirmTitle = TranslationSource.Instance["logsClearFilesConfirmTitle"] ?? "Czyszczenie plików logów";
+        string confirmMessage = TranslationSource.Instance["logsClearFilesConfirmMessage"]
+            ?? "Czy na pewno chcesz trwale usunąć zawartość wszystkich plików logów (Apache i MariaDB) z dysku?\n\nTej operacji nie można cofnąć.";
+
+        var confirm = MessageBox.Show(
+            this,
+            confirmMessage,
+            confirmTitle,
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (confirm != MessageBoxResult.Yes) return;
+
+        var lockedFiles = new List<string>();
+        foreach (var (_, filePath) in _logFiles)
+        {
+            if (!File.Exists(filePath)) continue;
+
+            try
+            {
+                using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+                fs.SetLength(0);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                lockedFiles.Add(Path.GetFileName(filePath));
+            }
+        }
+
+        _lastFileSize = 0;
+        _allEntries.Clear();
+        DocLogs?.Blocks.Clear();
+        ReadLogUpdate(forceFullReload: true);
+
+        if (lockedFiles.Count > 0)
+        {
+            string warnTitle = TranslationSource.Instance["pampWarning"] ?? "Ostrzeżenie";
+            string partialLockMsg = TranslationSource.Instance.Format("logsClearFilesPartialLock", string.Join("\n", lockedFiles));
+            MessageBox.Show(this, partialLockMsg, warnTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        else
+        {
+            string successTitle = TranslationSource.Instance["pampSuccess"] ?? "Sukces";
+            string successMsg = TranslationSource.Instance["logsClearFilesSuccess"] ?? "Zawartość plików logów została pomyślnie usunięta.";
+            MessageBox.Show(this, successMsg, successTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
     private void BtnOpenInEditor_Click(object sender, RoutedEventArgs e)
     {
         if (!string.IsNullOrEmpty(_currentFilePath) && File.Exists(_currentFilePath))

@@ -164,5 +164,10 @@
 	"settingsTabTray": "Zasobnik",
 	"settingsTabUpdates": "Aktualizacje",
 	"compCopySha256Tooltip": "Kopiuj pełną sumę kontrolną SHA-256",
-	"compSha256Copied": "Skopiowano sumę SHA-256!"
+	"compSha256Copied": "Skopiowano sumę SHA-256!",
+	"logsClearFiles": "Wyczyść pliki logów",
+	"logsClearFilesConfirmTitle": "Czyszczenie plików logów",
+	"logsClearFilesConfirmMessage": "Czy na pewno chcesz trwale usunąć zawartość wszystkich plików logów (Apache i MariaDB) z dysku?\n\nTej operacji nie można cofnąć.",
+	"logsClearFilesSuccess": "Zawartość plików logów została pomyślnie usunięta.",
+	"logsClearFilesPartialLock": "Nie udało się wyczyścić niektórych plików, ponieważ są obecnie zablokowane przez działające serwery:\n{0}\n\nZatrzymaj Apache/MariaDB i spróbuj ponownie."
 }
