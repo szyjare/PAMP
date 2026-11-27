@@ -55,6 +55,7 @@
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button x:Name="BtnClearView" Content="{local:Loc logsClearView}" Height="32" Click="BtnClearView_Click" Margin="0,0,6,0" Padding="12,0"/>
                     <Button x:Name="BtnClearLogFiles"
+                            Content="{local:Loc logsClearFiles}"
                             Height="32"
                             Margin="0,0,6,0"
                             Padding="12,0"
@@ -82,10 +83,6 @@
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
                         </Button.Template>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="{local:Loc logsClearFiles}" VerticalAlignment="Center"/>
-                        </StackPanel>
                     </Button>
                     <Button x:Name="BtnOpenInEditor" Content="{local:Loc logsOpenInEditor}" Height="32" Click="BtnOpenInEditor_Click" Margin="0,0,6,0" Padding="12,0"/>
                     <Button Content="{local:Loc logsRefreshNow}" Height="32" Click="BtnRefresh_Click" Padding="14,0"/>
