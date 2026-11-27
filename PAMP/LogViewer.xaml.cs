@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -33,7 +34,6 @@ public partial class LogViewer : Window
     private string _currentFilterLevel = "all";
     private string _currentSearchQuery = string.Empty;
     private bool _isInitialized = false;
-    private ScrollViewer? _logScrollViewer;
     private bool _isAutoScrolling;
 
     private const int MaxInitialBytes = 150_000;
@@ -132,32 +132,18 @@ public partial class LogViewer : Window
 
     private void LogViewer_Loaded(object sender, RoutedEventArgs e)
     {
-        _logScrollViewer ??= (RtbLogContent.Template?.FindName("PART_ContentHost", RtbLogContent) as ScrollViewer)
-            ?? FindVisualChild<ScrollViewer>(RtbLogContent);
-
-        if (_logScrollViewer != null)
-        {
-            _logScrollViewer.ScrollChanged -= LogScrollViewer_ScrollChanged;
-            _logScrollViewer.ScrollChanged += LogScrollViewer_ScrollChanged;
-        }
-
         if (ChkAutoScroll.IsChecked == true)
         {
             ScrollToBottom();
         }
     }
 
-    private static T? FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
+    private void RtbLogContent_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        int count = VisualTreeHelper.GetChildrenCount(parent);
-        for (int i = 0; i < count; i++)
-        {
-            DependencyObject child = VisualTreeHelper.GetChild(parent, i);
-            if (child is T typed) return typed;
-            T? nested = FindVisualChild<T>(child);
-            if (nested != null) return nested;
-        }
-        return null;
+        if (LogScrollViewer == null) return;
+        e.Handled = true;
+        double targetOffset = Math.Clamp(LogScrollViewer.VerticalOffset - (e.Delta * 0.5), 0, LogScrollViewer.ScrollableHeight);
+        LogScrollViewer.ScrollToVerticalOffset(targetOffset);
     }
 
     private void LogScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
@@ -182,17 +168,15 @@ public partial class LogViewer : Window
 
     private void ScrollToBottom()
     {
-        if (RtbLogContent == null || DocLogs == null) return;
+        if (LogScrollViewer == null) return;
 
         Dispatcher.InvokeAsync(() =>
         {
             _isAutoScrolling = true;
             try
             {
-                RtbLogContent.CaretPosition = DocLogs.ContentEnd;
-                RtbLogContent.UpdateLayout();
-                RtbLogContent.ScrollToEnd();
-                _logScrollViewer?.ScrollToEnd();
+                LogScrollViewer.UpdateLayout();
+                LogScrollViewer.ScrollToEnd();
             }
             finally
             {
@@ -735,10 +719,6 @@ public partial class LogViewer : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        if (_logScrollViewer != null)
-        {
-            _logScrollViewer.ScrollChanged -= LogScrollViewer_ScrollChanged;
-        }
         Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         _timer.Stop();
         _searchDebounceTimer.Stop();
