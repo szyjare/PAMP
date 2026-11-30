@@ -198,7 +198,7 @@
                         </StackPanel>
                         <Border HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Padding="7,2" CornerRadius="4" Background="#15808080">
-                            <TextBlock x:Name="TxtCurrentAppVersion" Text="v1.4.1-beta1"
+                            <TextBlock x:Name="TxtCurrentAppVersion" Text="v1.5.0-beta1"
                                        FontSize="11" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextSecondaryBrush}"/>
                         </Border>
