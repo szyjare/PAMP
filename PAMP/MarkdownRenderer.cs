@@ -64,7 +64,7 @@ public static partial class MarkdownRenderer
             FontFamily = BodyFont,
             FontSize = 12.5,
             LineHeight = 19,
-            PagePadding = new Thickness(2, 2, 6, 4)
+            PagePadding = new Thickness(4, 2, 22, 6)
         };
         doc.SetResourceReference(TextElement.ForegroundProperty, "TextPrimaryBrush");
 
