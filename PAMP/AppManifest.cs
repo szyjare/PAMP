@@ -15,7 +15,7 @@ public class AppManifest
 public class ComponentVersions
 {
     [JsonPropertyName("pamp")]
-    public string Pamp { get; set; } = "1.5.0-beta1";
+    public string Pamp { get; set; } = "1.5.0-beta2";
 
     [JsonPropertyName("php")]
     public string Php { get; set; } = "—";
@@ -175,7 +175,7 @@ public static class ManifestLoader
         }
 
         var ver = typeof(AppManifest).Assembly.GetName().Version;
-        return ver != null ? $"{ver.Major}.{ver.Minor}.{ver.Build}" : "1.5.0-beta1";
+        return ver != null ? $"{ver.Major}.{ver.Minor}.{ver.Build}" : "1.5.0-beta2";
     }
 
     private static void ValidateAndSyncWithDisk(ComponentVersions v)
