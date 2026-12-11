@@ -124,7 +124,25 @@ namespace PAMP
                 }
             }
 
-            // 3. Konfiguracja parametrów pod kątem developmentu i kompatybilności z XAMPP (pma/importy/timezone)
+            // 2b. Włączenie OPcache (w PHP 8.2 jako zewnętrzna biblioteka php_opcache.dll; w PHP 8.5+ wbudowane w rdzeń)
+            string opcacheDllPath = Path.Combine(phpBinDir, "ext", "php_opcache.dll");
+            if (File.Exists(opcacheDllPath))
+            {
+                const string commentedOpcachePattern = @"(?m)^;\s*zend_extension\s*=\s*""?(?:php_)?opcache(?:\.dll)?""?[^\r\n]*";
+                const string activeOpcachePattern = @"(?m)^\s*zend_extension\s*=\s*""?(?:php_)?opcache(?:\.dll)?""?[^\r\n]*";
+                if (System.Text.RegularExpressions.Regex.IsMatch(content, commentedOpcachePattern))
+                {
+                    content = System.Text.RegularExpressions.Regex.Replace(content, commentedOpcachePattern, "zend_extension=opcache");
+                    modified = true;
+                }
+                else if (!System.Text.RegularExpressions.Regex.IsMatch(content, activeOpcachePattern))
+                {
+                    content += Environment.NewLine + "zend_extension=opcache";
+                    modified = true;
+                }
+            }
+
+            // 3. Konfiguracja parametrów pod kątem developmentu, wydajności (OPcache) i kompatybilności z XAMPP
             var regexSettings = new (string Pattern, string Replacement)[]
             {
                 (@"(?m)^;?\s*upload_max_filesize\s*=.*$", "upload_max_filesize = 128M"),
@@ -132,7 +150,14 @@ namespace PAMP
                 (@"(?m)^;?\s*memory_limit\s*=.*$", "memory_limit = 512M"),
                 (@"(?m)^;?\s*max_execution_time\s*=.*$", "max_execution_time = 300"),
                 (@"(?m)^;?\s*max_input_time\s*=.*$", "max_input_time = 120"),
-                (@"(?m)^;?\s*date\.timezone\s*=.*$", "date.timezone = Europe/Warsaw")
+                (@"(?m)^;?\s*date\.timezone\s*=.*$", "date.timezone = Europe/Warsaw"),
+                (@"(?m)^;?\s*opcache\.enable\s*=[^\r\n]*", "opcache.enable = 1"),
+                (@"(?m)^;?\s*opcache\.enable_cli\s*=[^\r\n]*", "opcache.enable_cli = 0"),
+                (@"(?m)^;?\s*opcache\.memory_consumption\s*=[^\r\n]*", "opcache.memory_consumption = 128"),
+                (@"(?m)^;?\s*opcache\.interned_strings_buffer\s*=[^\r\n]*", "opcache.interned_strings_buffer = 16"),
+                (@"(?m)^;?\s*opcache\.max_accelerated_files\s*=[^\r\n]*", "opcache.max_accelerated_files = 10000"),
+                (@"(?m)^;?\s*opcache\.validate_timestamps\s*=[^\r\n]*", "opcache.validate_timestamps = 1"),
+                (@"(?m)^;?\s*opcache\.revalidate_freq\s*=[^\r\n]*", "opcache.revalidate_freq = 2")
             };
 
             foreach (var (pattern, replacement) in regexSettings)
@@ -155,7 +180,12 @@ namespace PAMP
 
             if (modified)
             {
-                File.WriteAllText(iniPath, content);
+                try
+                {
+                    File.WriteAllText(iniPath, content);
+                }
+                catch (UnauthorizedAccessException) { }
+                catch (IOException) { }
             }
         }
 
@@ -169,6 +199,14 @@ namespace PAMP
 $cfg['DefaultLang'] = 'pl';
 if (empty($_COOKIE['pma_lang']) && empty($_GET['lang']) && empty($_POST['lang'])) {
     $cfg['Lang'] = 'pl';
+}";
+            string versionCheckConfig = "$cfg['VersionCheck'] = false;";
+            string tempDirConfig = @"/* Izolowany katalog cache Twig/PMA w folderze użytkownika (działa też bez praw admina w Program Files) */
+$pampSessionPath = ini_get('session.save_path');
+$pampTempBase = (!empty($pampSessionPath) && is_dir($pampSessionPath)) ? $pampSessionPath : sys_get_temp_dir();
+$cfg['TempDir'] = rtrim($pampTempBase, '\\/') . DIRECTORY_SEPARATOR . 'pma';
+if (!is_dir($cfg['TempDir'])) {
+    @mkdir($cfg['TempDir'], 0777, true);
 }";
 
             if (!File.Exists(configPath))
@@ -217,15 +255,25 @@ $cfg['Servers'][$i]['central_columns'] = 'pma__central_columns';
 $cfg['Servers'][$i]['designer_settings'] = 'pma__designer_settings';
 $cfg['Servers'][$i]['export_templates'] = 'pma__export_templates';
 
+{versionCheckConfig}
+{tempDirConfig}
+
 $cfg['UploadDir'] = '';
 $cfg['SaveDir'] = '';
 ";
-                File.WriteAllText(configPath, pmaConfig);
+                try
+                {
+                    File.WriteAllText(configPath, pmaConfig);
+                }
+                catch (UnauthorizedAccessException) { }
+                catch (IOException) { }
             }
             else
             {
-                // Jeśli config.inc.php już istnieje, upewnij się że zawiera ustawienia języka polskiego
+                // Jeśli config.inc.php już istnieje, upewnij się że zawiera język polski oraz ustawienia wydajnościowe
                 string current = File.ReadAllText(configPath);
+                bool configModified = false;
+
                 if (!current.Contains("DefaultLang") || !current.Contains("'pl'"))
                 {
                     if (current.Contains("<?php"))
@@ -236,7 +284,42 @@ $cfg['SaveDir'] = '';
                     {
                         current = langConfig + Environment.NewLine + current;
                     }
-                    File.WriteAllText(configPath, current);
+                    configModified = true;
+                }
+
+                string appendBlock = "";
+                if (!current.Contains("VersionCheck", StringComparison.OrdinalIgnoreCase))
+                {
+                    appendBlock += Environment.NewLine + versionCheckConfig;
+                }
+                if (!current.Contains("TempDir", StringComparison.OrdinalIgnoreCase))
+                {
+                    appendBlock += Environment.NewLine + tempDirConfig;
+                }
+
+                if (!string.IsNullOrEmpty(appendBlock))
+                {
+                    string trimmed = current.TrimEnd();
+                    if (trimmed.EndsWith("?>"))
+                    {
+                        int closeIdx = trimmed.LastIndexOf("?>", StringComparison.Ordinal);
+                        current = trimmed[..closeIdx] + appendBlock + Environment.NewLine + "?>";
+                    }
+                    else
+                    {
+                        current = trimmed + Environment.NewLine + appendBlock + Environment.NewLine;
+                    }
+                    configModified = true;
+                }
+
+                if (configModified)
+                {
+                    try
+                    {
+                        File.WriteAllText(configPath, current);
+                    }
+                    catch (UnauthorizedAccessException) { }
+                    catch (IOException) { }
                 }
             }
         }
@@ -337,7 +420,7 @@ $cfg['SaveDir'] = '';
 
             // Tworzymy folder tmp w AppData, żeby sesje PMA miały gdzie się zapisywać
             // Bez tego PMA często wywala błąd "Session start failed"
-            Directory.CreateDirectory(Path.Combine(_systemDir, "tmp"));
+            Directory.CreateDirectory(Path.Combine(_systemDir, "tmp", "pma"));
 
             sb.AppendLine($"# --- phpMyAdmin Configuration ---");
             sb.AppendLine($"Alias /phpmyadmin \"{pmaPath}\"");
